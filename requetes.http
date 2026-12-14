@@ -1,0 +1,48 @@
+# Requêtes à envoyer depuis VS Code (extension REST Client) :
+# clique sur « Send Request » au-dessus de chaque requête.
+# Le serveur doit tourner : fastapi dev app/main.py
+
+@base = http://127.0.0.1:8000
+@key = dev-secret
+
+### Étape 1 — santé
+GET {{base}}/health
+
+### Étape 1 — version
+GET {{base}}/version
+
+### Étape 2 — prédiction
+POST {{base}}/predict
+Content-Type: application/json
+X-API-Key: {{key}}
+
+{"queues": [12, 3, 7, 0]}
+
+### Étape 2 — entrée invalide (attendu : 422)
+POST {{base}}/predict
+Content-Type: application/json
+X-API-Key: {{key}}
+
+{"queues": [12, -3, 7]}
+
+### Étape 3 — liste des carrefours
+GET {{base}}/intersections
+
+### Étape 3 — un carrefour
+GET {{base}}/intersections/B2
+
+### Étape 3 — carrefour inconnu (attendu : 404)
+GET {{base}}/intersections/Z9
+
+### Étape 4 — l'agent ne suit pas la plus longue file (attendu : phase 2)
+POST {{base}}/predict
+Content-Type: application/json
+X-API-Key: {{key}}
+
+{"queues": [10, 3, 8, 0]}
+
+### Étape 5 — sans clé (attendu : 401)
+POST {{base}}/predict
+Content-Type: application/json
+
+{"queues": [12, 3, 7, 0]}
